@@ -1,3 +1,7 @@
-pypresence==4.6.2
+certifi==2026.10.19
+charset-normalizer==3.5.2
+discord-rpc==7.0
+idna==3.20
 python-dotenv==1.2.4
 requests==2.34.2
+urllib3==2.8.0
