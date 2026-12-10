@@ -1,4 +1,4 @@
-PS5_HOST ?= ps5
+PS5_HOST ?= 10.0.0.202
 PS5_PORT ?= 9021
 
 ifdef PS5_PAYLOAD_SDK
@@ -18,7 +18,7 @@ SRCS := src/main.c \
         third_party/inih/ini.c
 
 CFLAGS := -Wall -Werror -g $(INCLUDES)
-LDADD := -L $(HOMEBREW)/lib -lSceSystemService -lmicrohttpd -lpthread -ljansson
+LDADD := -L $(HOMEBREW)/lib -lSceSystemService -lSceUserService -lmicrohttpd -lpthread -ljansson
 
 all: $(ELF)
 
