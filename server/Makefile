@@ -30,7 +30,7 @@ clean:
 	rm -rf $(OUT_DIR)
 
 test: $(ELF)
-	$(PS5_DEPLOY) -h $(PS5_HOST) -p $(PS5_PORT) $^
+	$(PS5_DEPLOY) -h $(PS5_HOST) -p $(PS5_PORT) $(OUT_DIR)/$^
 
 debug: $(ELF)
 	gdb-multiarch \
