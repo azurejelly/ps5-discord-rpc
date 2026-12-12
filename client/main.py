@@ -3,6 +3,7 @@ import os
 import requests
 import time
 import logging
+import json
 
 from discordrpc import RPC, Activity
 from dotenv import load_dotenv
@@ -16,6 +17,7 @@ logging.basicConfig(
     encoding="utf-8"
 )
 
+overrides = {}
 log = logging.getLogger("ps5-discord-rpc")
 log.setLevel(logging.INFO)
 
@@ -40,6 +42,11 @@ def connect(app_id):
             time.sleep(5)
 
 def fetch_metadata(title_id):
+    # handle overrides for games that are not in prosperopatches, such
+    # as GTA VI
+    if title_id in overrides:
+        return overrides.get(title_id)
+
     # uses https://prosperopatches.com for PS5 games and apps and https://orbispatches.com for PS4 stuff
     # 
     # title id prefixes are from https://www.psdevwiki.com/ps5/Title_ID#Internal_Title_IDs, maybe should
@@ -79,21 +86,31 @@ def main():
         return
 
     server = f"http://{address}:{port}/"
-
-    log.info("ps5-discord-rpc client - https://github.com/azurejelly/ps5-discord-rpc")
-    log.info("will fetch status from %s", server)
-
     users = os.getenv("PS5_USERNAME_LIST")
+
     if users:
         users = users.split(",")
         users = [user.strip() for user in users]
     else:
         users = []
 
+    log.info("ps5-discord-rpc client - https://github.com/azurejelly/ps5-discord-rpc")
+    log.info("will fetch status from %s", server)
+
     rpc = connect(client_id)
     last_sent = 0.0
     last_title_id = None
     fails = 0
+
+    try:
+        with open("resources/overrides.json") as f:
+            global overrides
+            overrides = json.load(f)
+            log.info(f"found {len(overrides)} game override(s)")
+    except json.JSONDecodeError:
+        log.warning("failed to parse game overrides!", exc_info=True)
+    except OSError:
+        pass
 
     while True:
         try:
