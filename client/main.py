@@ -78,10 +78,17 @@ def main():
         log.error("PS5_ADDRESS and PS5_PORT must both be set! check .env.example or the readme for help.")
         return
 
-    server = f"http://{os.getenv("PS5_ADDRESS")}:{os.getenv("PS5_PORT")}/"
+    server = f"http://{address}:{port}/"
 
     log.info("ps5-discord-rpc client - https://github.com/azurejelly/ps5-discord-rpc")
     log.info("will fetch status from %s", server)
+
+    users = os.getenv("PS5_USERNAME_LIST")
+    if users:
+        users = users.split(",")
+        users = [user.strip() for user in users]
+    else:
+        users = []
 
     rpc = connect(client_id)
     last_sent = 0.0
@@ -93,6 +100,7 @@ def main():
             req = requests.get(server, timeout=5)
             req.raise_for_status()
             body = req.json()
+            fails = 0
         except Exception as e: # FUCK IT WE BALL
             log.exception("failed to fetch status from %s", server)
             fails += 1
@@ -105,8 +113,20 @@ def main():
             time.sleep(1.5)
             continue
 
+        user = body.get("user").get("name")
+        allowed_user = not users or user in users
+
         title_id = body.get("title_id")
         should_force_refresh = title_id is not None and time.monotonic() - last_sent > 15
+
+        if not allowed_user:
+            if last_title_id is not None:
+                last_title_id = None
+                rpc.clear()
+                log.info("cleared rpc as the current player (%s) is filtered out", user)
+
+            time.sleep(1.5)
+            continue
 
         # update rich presence if the title id has changed or if no updates have
         # been done in the past 15 seconds
@@ -114,7 +134,6 @@ def main():
             if title_id is None:
                 last_title_id = None
                 rpc.clear()
-
                 log.info("no longer playing anything")
             else:
                 metadata = fetch_metadata(title_id)
@@ -122,7 +141,7 @@ def main():
                 icon = metadata.get("icon") if metadata else None
 
                 if title_id != last_title_id:
-                    log.info("now playing: %s - %s", title, title_id)
+                    log.info("now playing (%s): %s - %s", user, title, title_id)
 
                 if not metadata:
                     log.error("failed to fetch metadata for %s, showing a placeholder instead!", title_id)
