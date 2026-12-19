@@ -33,6 +33,8 @@ class DiscordPresence:
 
 
     def clear(self):
+        self.last_update = time.monotonic()
+        self.last_title = None
         self.rpc.clear()
 
     def set_status(self, title_id: str, title: str | None, icon: str | None):
