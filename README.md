@@ -22,35 +22,34 @@ port=7270
 This file is created when the server first starts.
 
 ### Client
-Since this project was made specifically for my own personal use, I will only be covering how to do this on Linux/macOS. Feel free to open a pull request to improve this section. To get started, clone the repo:
+Since this project was made specifically for my own personal use, I will only be covering how to do this on Linux/macOS (and directly from the terminal). Feel free to open a pull request to improve this section. To get started, clone the repo:
 ```shell
 $ git clone https://github.com/azurejelly/ps5-discord-rpc
 $ cd ps5-discord-rpc/client/
 ```
 
-Ensure you have Python 3.9 or newer:
+Before continuing, ensure you have Python 3.10 or newer and [`uv`](https://docs.astral.sh/uv) installed:
 ```shell
 $ python3
 Python 3.14.8 (main, Oct  1 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)] on linux
 Type "help", "copyright", "credits" or "license" for more information.
 >>> exit()
+
+$ uv -V
+uv 0.13.10 (x86_64-unknown-linux-gnu)
 ```
 
-Create a virtual environment:
+Sync the project:
 ```shell
-$ python3 -m venv .venv
-$ source .venv/bin/activate
-```
-
-Install dependencies:
-```shell
-$ pip install -r requirements.txt
+$ uv sync
 ```
 
 Copy `.env.example` to `.env`, set the fields to something that makes sense and, finally, run the client:
 ```shell
-$ python3 main.py
+$ uv run ps5-discord-rpc
 ```
+
+Note that the script will read the `.env` file from the current working directory.
 
 ## Building
 Clone the repo and go into the `server/` folder:
